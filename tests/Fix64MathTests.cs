@@ -169,4 +169,18 @@ public class Fix64MathTests
 	{
 		Assert.Equal(F(expected), Fix64.MoveTowards(F(current), F(target), F(maxDelta)));
 	}
+
+	[Theory]
+	[InlineData(0.0)]
+	[InlineData(0.5)]
+	[InlineData(1.5707963267948966)]
+	[InlineData(3.141592653589793)]
+	[InlineData(-0.5)]
+	public void SinCos_MatchesSinAndCosSeparately(double angle)
+	{
+		Fix64 x = F(angle);
+		var (sin, cos) = Fix64.SinCos(x);
+		Assert.Equal(Fix64.Sin(x), sin);
+		Assert.Equal(Fix64.Cos(x), cos);
+	}
 }

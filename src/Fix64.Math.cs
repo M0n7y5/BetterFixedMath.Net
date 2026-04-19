@@ -66,4 +66,7 @@ public readonly partial struct Fix64
 		if (absDelta <= absMax) return target;
 		return current + CopySign(absMax, delta);
 	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static (Fix64 Sin, Fix64 Cos) SinCos(Fix64 x) => (Sin(x), Cos(x));
 }
