@@ -979,7 +979,7 @@ namespace BetterFixedMath
             return (decimal)value._rawValue / ONE;
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             return obj is Fix64 && ((Fix64)obj)._rawValue == _rawValue;
         }
