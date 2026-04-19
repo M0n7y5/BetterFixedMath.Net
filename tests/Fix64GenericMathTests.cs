@@ -1,4 +1,5 @@
 // submodules/BetterFixedMath.Net/tests/Fix64GenericMathTests.cs
+using System;
 using System.Numerics;
 using Xunit;
 
@@ -137,5 +138,34 @@ public class Fix64GenericMathTests
 	public void NegativeOne_EqualsMinusOne()
 	{
 		Assert.Equal(-Fix64.One, NegativeOneVia<Fix64>());
+	}
+
+	[Fact]
+	public void TryConvertFrom_Int_Roundtrips()
+	{
+		Assert.True(Fix64.TryConvertFromIntForTest(42, out var result));
+		Assert.Equal((Fix64)42, result);
+	}
+
+	[Fact]
+	public void TryConvertFrom_Double_Roundtrips()
+	{
+		Assert.True(Fix64.TryConvertFromDoubleForTest(3.14159, out var result));
+		// Lossy via double; just check we got a near value
+		Assert.True(Math.Abs((double)result - 3.14159) < 1e-6);
+	}
+
+	[Fact]
+	public void TryConvertTo_Int_Roundtrips()
+	{
+		Assert.True(Fix64.TryConvertToIntForTest((Fix64)42, out var result));
+		Assert.Equal(42, result);
+	}
+
+	[Fact]
+	public void TryConvertTo_Double_Roundtrips()
+	{
+		Assert.True(Fix64.TryConvertToDoubleForTest((Fix64)3.14m, out var result));
+		Assert.True(Math.Abs(result - 3.14) < 1e-6);
 	}
 }
