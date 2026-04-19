@@ -80,19 +80,32 @@ public readonly partial struct Fix64
 		=> TryParse(s, NumberStyles.Number, provider, out result);
 
 	// TryConvertFrom*/TryConvertTo* explicit-interface dispatch — real impl lands in Task 14.
-	// Stubs: all three semantics (Checked/Saturating/Truncating) are no-ops until Task 14.
 	static bool INumberBase<Fix64>.TryConvertFromChecked<TOther>(TOther value, out Fix64 result)
-	{ result = default; return false; }
+		=> TryConvertFromImpl(value, out result, isChecked: true);
 	static bool INumberBase<Fix64>.TryConvertFromSaturating<TOther>(TOther value, out Fix64 result)
-	{ result = default; return false; }
+		=> TryConvertFromImpl(value, out result, isChecked: false);
 	static bool INumberBase<Fix64>.TryConvertFromTruncating<TOther>(TOther value, out Fix64 result)
-	{ result = default; return false; }
+		=> TryConvertFromImpl(value, out result, isChecked: false);
 	static bool INumberBase<Fix64>.TryConvertToChecked<TOther>(Fix64 value, out TOther result)
-	{ result = default!; return false; }
+		=> TryConvertToImpl(value, out result, isChecked: true);
 	static bool INumberBase<Fix64>.TryConvertToSaturating<TOther>(Fix64 value, out TOther result)
-	{ result = default!; return false; }
+		=> TryConvertToImpl(value, out result, isChecked: false);
 	static bool INumberBase<Fix64>.TryConvertToTruncating<TOther>(Fix64 value, out TOther result)
-	{ result = default!; return false; }
+		=> TryConvertToImpl(value, out result, isChecked: false);
+
+	// Stubs — replaced in Task 14
+	private static bool TryConvertFromImpl<TOther>(TOther value, out Fix64 result, bool isChecked)
+		where TOther : INumberBase<TOther>
+	{
+		result = default;
+		return false;
+	}
+	private static bool TryConvertToImpl<TOther>(Fix64 value, out TOther result, bool isChecked)
+		where TOther : INumberBase<TOther>
+	{
+		result = default!;
+		return false;
+	}
 
 	// Parse/TryParse stubs — replaced in Task 16 (Formatting). Throw to surface unimplemented use during the gap.
 	public static Fix64 Parse(string s, NumberStyles style, IFormatProvider? provider)
@@ -104,8 +117,10 @@ public readonly partial struct Fix64
 	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
 		{ result = default; return false; }
 
-	// IFormattable / ISpanFormattable — real impl lands in Task 16.
-	// Stubs delegate to the existing ToString() override for now.
+	// --- Stubs required by INumberBase<T>'s transitive interfaces.
+	// Replaced by real implementations in Fix64.Formatting.cs during Task 16.
+	// When Task 16 lands, these MUST be deleted from this file to avoid duplicate
+	// explicit-interface implementations (same pattern as the Parse stubs above).
 	string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => ToString();
 	bool ISpanFormattable.TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
 	{
@@ -127,12 +142,4 @@ public readonly partial struct Fix64
 		throw new ArgumentException($"Object must be of type {nameof(Fix64)}", nameof(obj));
 	}
 
-	// Operators required by IIncrementOperators / IDecrementOperators / IUnaryPlusOperators
-	// (all transitively pulled in by INumber<Fix64>). Task 15 may refine these.
-	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public static Fix64 operator ++(Fix64 x) => x + One;
-	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public static Fix64 operator --(Fix64 x) => x - One;
-	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-	public static Fix64 operator +(Fix64 x) => x;
 }

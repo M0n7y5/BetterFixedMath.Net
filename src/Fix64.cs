@@ -341,6 +341,15 @@ namespace BetterFixedMath
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Fix64 operator +(Fix64 x) => x;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Fix64 operator ++(Fix64 x) => x + One;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Fix64 operator --(Fix64 x) => x - One;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool operator ==(Fix64 x, Fix64 y)
         {
             return x._rawValue == y._rawValue;
