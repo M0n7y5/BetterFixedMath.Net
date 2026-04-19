@@ -106,4 +106,13 @@ public class Fix64MathTests
 	{
 		Assert.Equal(F(0.5), Fix64.SmoothStep(F(0.0), F(1.0), F(0.5)));
 	}
+
+	[Theory]
+	[InlineData(5.0, 0.0, 10.0, 0.0, 1.0, 0.5)]
+	[InlineData(5.0, 0.0, 10.0, 10.0, 20.0, 15.0)]
+	[InlineData(5.0, 0.0, 10.0, 1.0, 0.0, 0.5)]
+	public void Remap_Linear(double value, double inMin, double inMax, double outMin, double outMax, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.Remap(F(value), F(inMin), F(inMax), F(outMin), F(outMax)));
+	}
 }

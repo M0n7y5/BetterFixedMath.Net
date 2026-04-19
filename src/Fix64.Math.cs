@@ -36,4 +36,8 @@ public readonly partial struct Fix64
 		Fix64 t = Saturate((x - edge0) / (edge1 - edge0));
 		return t * t * ((Fix64)3 - (Fix64)2 * t);
 	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 Remap(Fix64 value, Fix64 inMin, Fix64 inMax, Fix64 outMin, Fix64 outMax)
+		=> Lerp(outMin, outMax, InverseLerp(inMin, inMax, value));
 }
