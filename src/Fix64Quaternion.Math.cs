@@ -85,22 +85,27 @@ public readonly partial struct Fix64Quaternion
     /// Extract Euler angles (pitch, yaw, roll) in radians from this quaternion.
     /// At pitch ≈ ±π/2 (gimbal lock), yaw is set and roll is zeroed (matching System.Numerics convention).
     /// </summary>
+    /// <summary>Threshold for gimbal-lock detection in ToEuler. |sinp| above this collapses to single-axis.</summary>
+    private static readonly Fix64 GimbalLockThreshold = (Fix64)0.9999m;   // leaves ~0.5 deg of headroom
+
     public Fix64Vec3 ToEuler()
     {
-        // Standard conversion.
+        // Standard YXZ (Q = Ry * Rx * Rz) Euler extraction.
         Fix64 sinp = (Fix64)2 * (W * X - Y * Z);
         Fix64 pitch;
         Fix64 yaw;
         Fix64 roll;
 
-        if (sinp >= Fix64.One)
+        if (sinp >= GimbalLockThreshold)
         {
+            // North-pole gimbal lock: pitch ≈ +π/2; yaw absorbs roll.
             pitch = Fix64.PiOver2;
             yaw = (Fix64)2 * Fix64.Atan2(Y, W);
             roll = Fix64.Zero;
         }
-        else if (sinp <= -Fix64.One)
+        else if (sinp <= -GimbalLockThreshold)
         {
+            // South-pole gimbal lock: pitch ≈ -π/2; yaw absorbs roll.
             pitch = -Fix64.PiOver2;
             yaw = -(Fix64)2 * Fix64.Atan2(Y, W);
             roll = Fix64.Zero;

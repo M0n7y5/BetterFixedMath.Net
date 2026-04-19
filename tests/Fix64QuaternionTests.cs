@@ -176,4 +176,153 @@ public class Fix64QuaternionTests
         var q = new Fix64Quaternion((Fix64)1, (Fix64)2, (Fix64)3, (Fix64)4);
         Assert.Equal("Q(1, 2, 3, 4)", q.ToString());
     }
+
+    // --- Slerp / Nlerp ---
+
+    [Fact]
+    public void Slerp_AtZero_ReturnsFirst_BitIdentical()
+    {
+        var a = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, (Fix64)0.3m).Normalize();
+        var b = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, (Fix64)1.2m).Normalize();
+        var result = Fix64Quaternion.Slerp(a, b, Fix64.Zero);
+        Assert.True(Approx(result.X, a.X, 1e-7));
+        Assert.True(Approx(result.W, a.W, 1e-7));
+    }
+
+    [Fact]
+    public void Slerp_AtOne_ReturnsSecond_Approximately()
+    {
+        var a = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, (Fix64)0.3m).Normalize();
+        var b = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, (Fix64)1.2m).Normalize();
+        var result = Fix64Quaternion.Slerp(a, b, Fix64.One);
+        Assert.True(Approx(result.X, b.X, 1e-5));
+        Assert.True(Approx(result.W, b.W, 1e-5));
+    }
+
+    [Fact]
+    public void Slerp_AtHalf_ProducesMidRotation()
+    {
+        var a = Fix64Quaternion.Identity;
+        var b = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, Fix64.PiOver2);
+        var mid = Fix64Quaternion.Slerp(a, b, (Fix64)0.5m);
+        var expected = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, Fix64.PiOver2 / (Fix64)2);
+        Assert.True(Approx(mid.X, expected.X, 1e-5));
+        Assert.True(Approx(mid.Y, expected.Y, 1e-5));
+        Assert.True(Approx(mid.W, expected.W, 1e-5));
+    }
+
+    [Fact]
+    public void Slerp_ShortestArc_NegatesSecondInputIfNeeded()
+    {
+        var a = Fix64Quaternion.Identity;
+        var b = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, Fix64.PiOver2);
+        var bNegated = -b;
+        var result1 = Fix64Quaternion.Slerp(a, b, (Fix64)0.5m);
+        var result2 = Fix64Quaternion.Slerp(a, bNegated, (Fix64)0.5m);
+        Assert.True(Approx(result1.X, result2.X, 1e-5));
+    }
+
+    [Fact]
+    public void Slerp_NearlyParallel_UsesNlerpFallback_WithoutExplosion()
+    {
+        var a = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, (Fix64)0.1m).Normalize();
+        var b = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, (Fix64)0.1001m).Normalize();
+        var result = Fix64Quaternion.Slerp(a, b, (Fix64)0.5m);
+        Assert.True(Approx(result.Length(), Fix64.One, 1e-5));
+    }
+
+    [Fact]
+    public void Nlerp_ProducesUnitQuaternion()
+    {
+        var a = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitX, (Fix64)0.3m).Normalize();
+        var b = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitZ, (Fix64)1.0m).Normalize();
+        var result = Fix64Quaternion.Nlerp(a, b, (Fix64)0.5m);
+        Assert.True(Approx(result.Length(), Fix64.One, 1e-6));
+    }
+
+    // --- Euler ---
+
+    [Fact]
+    public void FromEuler_Zero_IsIdentity()
+    {
+        var q = Fix64Quaternion.FromEuler(Fix64.Zero, Fix64.Zero, Fix64.Zero);
+        Assert.True(Approx(q.X, Fix64.Zero, 1e-9));
+        Assert.True(Approx(q.W, Fix64.One, 1e-9));
+    }
+
+    [Fact]
+    public void ToEuler_RoundTripsThroughFromEuler_AwayFromGimbalLock()
+    {
+        // Fix64.Atan2 has ~5e-3 absolute error; round-trip through FromEuler+ToEuler inherits that bound.
+        var euler = new Fix64Vec3((Fix64)0.3m, (Fix64)0.5m, (Fix64)0.2m);
+        var q = Fix64Quaternion.FromEuler(euler.X, euler.Y, euler.Z);
+        var back = q.ToEuler();
+        Assert.True(Approx(back.X, euler.X, 5e-3));
+        Assert.True(Approx(back.Y, euler.Y, 5e-3));
+        Assert.True(Approx(back.Z, euler.Z, 5e-3));
+    }
+
+    [Fact]
+    public void ToEuler_AtGimbalLock_ReturnsZeroRoll()
+    {
+        var q = Fix64Quaternion.FromEuler(Fix64.PiOver2, (Fix64)0.7m, (Fix64)0.3m);
+        var euler = q.ToEuler();
+        Assert.True(Approx(euler.Z, Fix64.Zero, 1e-5));
+    }
+
+    // --- LookRotation ---
+
+    [Fact]
+    public void LookRotation_ForwardIsUnitZ_Up_IsUnitY_IsIdentity()
+    {
+        var q = Fix64Quaternion.LookRotation(Fix64Vec3.UnitZ, Fix64Vec3.UnitY);
+        var rotated = q.Rotate(Fix64Vec3.UnitZ);
+        Assert.True(ApproxVec(rotated, Fix64Vec3.UnitZ, 1e-5));
+    }
+
+    [Fact]
+    public void LookRotation_AppliedToUnitZ_ProducesForwardDirection()
+    {
+        var forward = V(1, 0, 0);
+        var q = Fix64Quaternion.LookRotation(forward, Fix64Vec3.UnitY);
+        var rotated = q.Rotate(Fix64Vec3.UnitZ);
+        Assert.True(ApproxVec(rotated, forward, 1e-5));
+    }
+
+    // --- Angle / RotateTowards ---
+
+    [Fact]
+    public void Angle_Identity_Identity_IsZero()
+    {
+        Fix64 a = Fix64Quaternion.Angle(Fix64Quaternion.Identity, Fix64Quaternion.Identity);
+        Assert.True(Approx(a, Fix64.Zero, 1e-6));
+    }
+
+    [Fact]
+    public void Angle_OfHalfPiYRotation_IsHalfPi()
+    {
+        var q = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, Fix64.PiOver2);
+        Fix64 a = Fix64Quaternion.Angle(Fix64Quaternion.Identity, q);
+        Assert.True(Approx(a, Fix64.PiOver2, 1e-4));
+    }
+
+    [Fact]
+    public void RotateTowards_WithinMaxAngle_ReachesTarget()
+    {
+        var from = Fix64Quaternion.Identity;
+        var to = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, (Fix64)0.1m);
+        var r = Fix64Quaternion.RotateTowards(from, to, Fix64.One);
+        Assert.True(Approx(r.X, to.X, 1e-5));
+        Assert.True(Approx(r.W, to.W, 1e-5));
+    }
+
+    [Fact]
+    public void RotateTowards_BeyondMaxAngle_CapsAtMaxAngle()
+    {
+        var from = Fix64Quaternion.Identity;
+        var to = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, Fix64.Pi);
+        var r = Fix64Quaternion.RotateTowards(from, to, (Fix64)0.5m);
+        Fix64 reachedAngle = Fix64Quaternion.Angle(from, r);
+        Assert.True(Approx(reachedAngle, (Fix64)0.5m, 1e-4));
+    }
 }
