@@ -725,6 +725,8 @@ namespace BetterFixedMath
         /// <summary>
         /// Returns the tangent of x.
         /// Computed as Sin(x) / Cos(x). Returns ±MaxValue at asymptotes (Cos(x) == 0).
+        /// Degenerate 0/0 near a π-crossing (both Sin and Cos round to 0) returns MaxValue
+        /// by convention: sin._rawValue == 0 satisfies the >= 0 branch.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Fix64 Tan(Fix64 x)

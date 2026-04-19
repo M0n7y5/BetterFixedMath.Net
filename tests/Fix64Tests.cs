@@ -733,6 +733,17 @@ namespace BetterFixedMath.Tests
         }
 
         [Fact]
+        public void Tan_SaturatesAtPole()
+        {
+            // Exercises the cos._rawValue == 0 guard branch in Tan. Whether Cos(PiOver2)
+            // is exactly zero depends on LUT rounding; the test is written to be robust
+            // either way — what Tan returns at the pole MUST saturate.
+            var atPole = Fix64.Tan(Fix64.PiOver2);
+            Assert.True(atPole == Fix64.MaxValue || atPole == Fix64.MinValue,
+                $"Tan(PiOver2) should saturate to ±MaxValue, got {atPole}");
+        }
+
+        [Fact]
         public void Atan()
         {
             var maxDelta = 0.00000001m;
