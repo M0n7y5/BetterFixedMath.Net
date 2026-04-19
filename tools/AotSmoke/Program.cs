@@ -133,6 +133,78 @@ internal static class Program
         var singleBack = Fix64.FromRaw(BitConverter.ToInt64(singleBytes));
         checksum += singleBack.RawValue;
 
+        // 10. Fix64Vec3 — construction, arithmetic, dot, cross, normalize (narrow and wide)
+        var v3a = new Fix64Vec3((Fix64)1, (Fix64)2, (Fix64)3);
+        var v3b = new Fix64Vec3((Fix64)4, (Fix64)5, (Fix64)6);
+        checksum += (v3a + v3b).X.RawValue;
+        checksum += (v3a * v3b).Z.RawValue;
+        checksum += Fix64Vec3.Dot(v3a, v3b).RawValue;
+        checksum += Fix64Vec3.Cross(v3a, v3b).Y.RawValue;
+        checksum += ((Fix64)v3a.LengthSquaredWide()).RawValue;
+        checksum += v3a.LengthWide().RawValue;
+        checksum += v3a.Normalize().X.RawValue;
+
+        // 10b. Fix64Vec2 + Fix64Vec4
+        var v2a = new Fix64Vec2((Fix64)3, (Fix64)4);
+        checksum += v2a.Length().RawValue;
+        checksum += Fix64Vec2.Dot(v2a, new Fix64Vec2((Fix64)1, (Fix64)1)).RawValue;
+        var v4a = new Fix64Vec4((Fix64)1, (Fix64)2, (Fix64)2, (Fix64)0);
+        checksum += v4a.LengthSquared().RawValue;
+
+        // 11. Fix64Quaternion — construction, multiplication, rotation, slerp, euler
+        var qa = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, Fix64.PiOver2);
+        var qb = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitZ, (Fix64)0.5m);
+        checksum += (qa * qb).W.RawValue;
+        checksum += qa.Rotate(Fix64Vec3.UnitX).Z.RawValue;
+        checksum += Fix64Quaternion.Slerp(qa, qb, (Fix64)0.5m).X.RawValue;
+        checksum += Fix64Quaternion.Nlerp(qa, qb, (Fix64)0.5m).Y.RawValue;
+        checksum += Fix64Quaternion.FromEuler((Fix64)0.3m, (Fix64)0.5m, (Fix64)0.2m).X.RawValue;
+        checksum += qa.ToEuler().X.RawValue;
+        checksum += Fix64Quaternion.LookRotation(Fix64Vec3.UnitX, Fix64Vec3.UnitY).W.RawValue;
+        checksum += Fix64Quaternion.Angle(qa, qb).RawValue;
+        checksum += Fix64Quaternion.RotateTowards(qa, qb, (Fix64)0.1m).X.RawValue;
+
+        // 12. Fix64Transform3D — compose + transform-point + inverse
+        var tA = new Fix64Transform3D(new Fix64Vec3((Fix64)1, (Fix64)0, (Fix64)0), qa, Fix64Vec3.One);
+        var tB = Fix64Transform3D.FromPosition(new Fix64Vec3((Fix64)2, (Fix64)3, (Fix64)4));
+        var tComposed = tA * tB;
+        checksum += tComposed.Origin.X.RawValue;
+        var txp = tA.TransformPoint(new Fix64Vec3((Fix64)5, (Fix64)6, (Fix64)7));
+        checksum += txp.Y.RawValue;
+        var td = tA.TransformDirection(Fix64Vec3.UnitZ);
+        checksum += td.Z.RawValue;
+        var invP = tA.InverseTransformPoint(txp);
+        checksum += invP.X.RawValue;
+        checksum += tA.Inverse().Origin.Z.RawValue;
+        checksum += tA.AffineInverse().Origin.Y.RawValue;
+        checksum += tA.Orthonormalized().Rotation.X.RawValue;
+        checksum += Fix64Transform3D.LookingAt(Fix64Vec3.Zero, new Fix64Vec3((Fix64)1, (Fix64)0, (Fix64)0), Fix64Vec3.UnitY).Rotation.W.RawValue;
+        checksum += Fix64Transform3D.Lerp(Fix64Transform3D.Identity, tA, (Fix64)0.5m).Origin.X.RawValue;
+
+        // 13. System.Numerics interop
+        var sysV3 = (System.Numerics.Vector3)v3a;
+        var backV3 = (Fix64Vec3)sysV3;
+        checksum += backV3.X.RawValue;
+        var sysQ = (System.Numerics.Quaternion)qa;
+        var backQ = (Fix64Quaternion)sysQ;
+        checksum += backQ.W.RawValue;
+        var sysM = tA.ToSystemMatrix();
+        var backT = Fix64Transform3D.FromSystemMatrix(sysM);
+        checksum += backT.Origin.X.RawValue;
+
+        // 14. Fix64Wide operator surface + narrowing + Sqrt
+        Fix64Wide w1 = (Fix64)3; Fix64Wide w2 = (Fix64)4;
+        Fix64Wide wsum = w1 + w2;
+        Fix64Wide wmul = w1 * w2;
+        Fix64Wide wneg = -w1;
+        checksum += (long)((Fix64)wsum).RawValue;
+        checksum += (long)((Fix64)wmul).RawValue;
+        checksum += (long)((Fix64)wneg).RawValue;
+        Fix64 wsqrt = Fix64Wide.Sqrt((Fix64Wide)(Fix64)25);   // 5
+        checksum += wsqrt.RawValue;
+        Fix64 satLow = Fix64Wide.FromRaw((Int128)long.MinValue - 1000).ToFix64Saturating();
+        checksum += satLow.RawValue;
+
         Console.WriteLine($"AOT smoke completed. Checksum={checksum}");
         return 0;
     }

@@ -32,6 +32,16 @@ Expected:
   round-trip as raw bytes via `MemoryMarshal.AsBytes` / `MemoryMarshal.Cast` —
   demonstrated in section 9 of `Program.cs`.
 
+### Phase 3 coverage
+
+Sections 10-14 additionally verify:
+
+- `Fix64Vec2/3/4` — arithmetic, dot, cross, narrow and wide magnitude paths, normalize are all AOT-clean.
+- `Fix64Quaternion` — including `Slerp` (with `Fix64.Acos` + `Fix64.Sin`), `FromEuler`/`ToEuler`, `LookRotation`, `Angle`, `RotateTowards`.
+- `Fix64Transform3D` — compose (`*`), `TransformPoint`/`Direction`, inverse paths, `LookingAt`, `Lerp`, and `Matrix4x4` interop via `Matrix4x4.Decompose` / `CreateFromQuaternion`.
+- `System.Numerics` conversions — round-trip lossy but AOT-safe.
+- `Fix64Wide` — Int128-backed Q95.32 accumulator, operator surface, narrowing (checked + saturating), and Sqrt.
+
 ## Known gap: MemoryPack
 
 The initial plan called for `MemoryPackSerializer.Serialize<Fix64>` / `Deserialize`
