@@ -5,6 +5,10 @@ using Xunit;
 
 namespace BetterFixedMath.Tests;
 
+// Golden sentinels pinning Phase 1 behavior so later PRs can prove bit-identity.
+// Coverage: *, /, Sqrt, Sin, Cos, CountLeadingZeroes. Modulus is deferred to Task 6
+// (un-skip + raw-long oracle). Log2/Pow2 rely on CountLeadingZeroes internally, so
+// Task 3's BitOperations swap will be gated by a targeted regression test there.
 public class Fix64HotPathTests
 {
     // Deterministic seeded RNG so the input set is stable across runs.
@@ -93,6 +97,9 @@ public class Fix64HotPathTests
         Assert.Equal((Fix64)3,        Fix64.Sqrt((Fix64)9));
     }
 
+    // Sin/Cos intentionally use a tolerance window (not bit-exact) because the sin LUT
+    // is scheduled for regeneration in PR 2 (Task 8). Post-regeneration, these sentinels
+    // will be tightened to exact RawValue asserts. See spec §7 Risk 7.
     [Fact]
     public void Sin_HardCodedSentinels()
     {
