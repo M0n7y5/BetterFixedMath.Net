@@ -246,4 +246,28 @@ public class Fix64MathTests
 		Fix64 delta = Fix64.DeltaAngle(from, to);
 		Assert.True(Fix64.ApproximatelyEqual(F(0.2), delta, F(0.001)), $"expected ~0.2, got {(double)delta}");
 	}
+
+	[Fact]
+	public void MoveTowardsAngle_SmallStep_MovesByStep()
+	{
+		Fix64 result = Fix64.MoveTowardsAngle(Fix64.Zero, Fix64.PiOver2, F(0.1));
+		Assert.True(Fix64.ApproximatelyEqual(F(0.1), result, F(0.001)));
+	}
+
+	[Fact]
+	public void MoveTowardsAngle_LargeStep_SnapsToTarget()
+	{
+		Fix64 result = Fix64.MoveTowardsAngle(Fix64.Zero, Fix64.PiOver2, Fix64.Pi);
+		Assert.True(Fix64.ApproximatelyEqual(Fix64.PiOver2, result, F(0.001)));
+	}
+
+	[Fact]
+	public void MoveTowardsAngle_AcrossPiBoundary_TakesShortArc()
+	{
+		Fix64 from = Fix64.Pi - F(0.1);
+		Fix64 to = -Fix64.Pi + F(0.1);
+		Fix64 result = Fix64.MoveTowardsAngle(from, to, F(0.05));
+		Fix64 expected = Fix64.NormalizeAngle(from + F(0.05));
+		Assert.True(Fix64.ApproximatelyEqual(expected, result, F(0.001)));
+	}
 }

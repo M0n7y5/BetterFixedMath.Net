@@ -86,4 +86,14 @@ public readonly partial struct Fix64
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Fix64 DeltaAngle(Fix64 fromRadians, Fix64 toRadians)
 		=> NormalizeAngle(toRadians - fromRadians);
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 MoveTowardsAngle(Fix64 currentRadians, Fix64 targetRadians, Fix64 maxDeltaRadians)
+	{
+		Fix64 delta = DeltaAngle(currentRadians, targetRadians);
+		Fix64 absDelta = Abs(delta);
+		Fix64 absMax = Abs(maxDeltaRadians);
+		if (absDelta <= absMax) return NormalizeAngle(targetRadians);
+		return NormalizeAngle(currentRadians + CopySign(absMax, delta));
+	}
 }
