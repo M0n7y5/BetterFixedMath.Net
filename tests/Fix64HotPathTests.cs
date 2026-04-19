@@ -69,9 +69,8 @@ public class Fix64HotPathTests
     [Fact]
     public void CountLeadingZeroes_KnownValues()
     {
-        // Internal helper, accessible because tests have InternalsVisibleTo.
-        // Note: Phase 1 implementation loops forever on x==0, so 0UL is not tested here.
-        // Phase 2 will replace with BitOperations.LeadingZeroCount which correctly returns 64 for 0.
+        // Phase 2 uses BitOperations.LeadingZeroCount: LeadingZeroCount(0) == 64.
+        Assert.Equal(64, Fix64.CountLeadingZeroesForTest(0UL));
         Assert.Equal(63, Fix64.CountLeadingZeroesForTest(1UL));
         Assert.Equal(0,  Fix64.CountLeadingZeroesForTest(0x8000_0000_0000_0000UL));
         Assert.Equal(32, Fix64.CountLeadingZeroesForTest(0x0000_0000_8000_0000UL));

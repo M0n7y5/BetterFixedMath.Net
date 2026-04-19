@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -310,13 +311,7 @@ namespace BetterFixedMath
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static int CountLeadingZeroes(ulong x)
-        {
-            int result = 0;
-            while ((x & 0xF000000000000000) == 0) { result += 4; x <<= 4; }
-            while ((x & 0x8000000000000000) == 0) { result += 1; x <<= 1; }
-            return result;
-        }
+        static int CountLeadingZeroes(ulong x) => BitOperations.LeadingZeroCount(x);
 
         // Test-only accessor; internal so xUnit (with InternalsVisibleTo) can call it.
         // Not part of the public API.
