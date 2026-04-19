@@ -143,4 +143,75 @@ public class DeterminismTests
         long actual = ComputePr2Checksum();
         Assert.Fail($"Current PR2 checksum = {actual}L");
     }
+
+    private const long PR3_CHECKSUM = 6661244275087188232L;
+
+    [Fact]
+    public void Pr3_FixedInputSequence_ProducesGoldenChecksum()
+    {
+        long actual = ComputePr3Checksum();
+        Assert.Equal(PR3_CHECKSUM, actual);
+    }
+
+    private static long ComputePr3Checksum()
+    {
+        long state = unchecked((long)0x1234_5678_9ABC_DEF0);
+        Fix64 NextFix()
+        {
+            state = unchecked(state * 6364136223846793005L + 1442695040888963407L);
+            long raw = state % (10L << 32);
+            return Fix64.FromRaw(raw);
+        }
+
+        long sum = 0;
+
+        // Slerp / Nlerp / Euler / LookRotation
+        for (int i = 0; i < 16; i++)
+        {
+            var ax = new Fix64Vec3(NextFix(), NextFix(), NextFix());
+            if (ax.LengthSquared() == Fix64.Zero) continue;
+            ax = ax.Normalize();
+            var a = Fix64Quaternion.FromAxisAngle(ax, NextFix()).Normalize();
+            var b = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, NextFix()).Normalize();
+
+            var slerped = Fix64Quaternion.Slerp(a, b, (Fix64)0.5m);
+            sum = unchecked(sum * 31 + slerped.X.RawValue);
+            sum = unchecked(sum * 31 + slerped.W.RawValue);
+
+            var nlerped = Fix64Quaternion.Nlerp(a, b, (Fix64)0.25m);
+            sum = unchecked(sum * 31 + nlerped.Y.RawValue);
+
+            Fix64Vec3 euler = a.ToEuler();
+            sum = unchecked(sum * 31 + euler.X.RawValue);
+            sum = unchecked(sum * 31 + euler.Y.RawValue);
+
+            Fix64 angle = Fix64Quaternion.Angle(a, b);
+            sum = unchecked(sum * 31 + angle.RawValue);
+        }
+
+        // Transform3D compose + transform-point
+        for (int i = 0; i < 16; i++)
+        {
+            var origin = new Fix64Vec3(NextFix(), NextFix(), NextFix());
+            var rot = Fix64Quaternion.FromAxisAngle(Fix64Vec3.UnitY, NextFix()).Normalize();
+            var t = new Fix64Transform3D(origin, rot, Fix64Vec3.One);
+            var p = new Fix64Vec3(NextFix(), NextFix(), NextFix());
+            var tp = t.TransformPoint(p);
+            sum = unchecked(sum * 31 + tp.X.RawValue);
+            sum = unchecked(sum * 31 + tp.Z.RawValue);
+
+            var child = Fix64Transform3D.FromPosition(new Fix64Vec3(NextFix(), NextFix(), NextFix()));
+            var composed = t * child;
+            sum = unchecked(sum * 31 + composed.Origin.Y.RawValue);
+        }
+
+        return sum;
+    }
+
+    [Fact(Skip = "Run manually to regenerate the PR3 checksum literal.")]
+    public void Pr3_PrintCurrentChecksum()
+    {
+        long actual = ComputePr3Checksum();
+        Assert.Fail($"Current PR3 checksum = {actual}L");
+    }
 }
