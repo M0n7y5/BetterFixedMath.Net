@@ -473,7 +473,7 @@ namespace BetterFixedMath.Tests
 
                     if (operand2 == 0)
                     {
-                        Assert.Throws<DivideByZeroException>(() => Ignore(f1 / f2));
+                        Assert.Throws<DivideByZeroException>(() => f1 % f2);
                     }
                     else
                     {
