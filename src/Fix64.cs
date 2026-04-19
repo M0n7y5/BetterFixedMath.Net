@@ -45,6 +45,12 @@ namespace BetterFixedMath
         const long LOG2MIN = -0x2000000000;
         const int LUT_SIZE = (int)(PI_OVER_2 >> 15);
 
+        // Layout-derived constants (Q[NUM_BITS-1-FRACTIONAL_PLACES].FRACTIONAL_PLACES).
+        // Future layout migration = bump FRACTIONAL_PLACES + regen LUTs; these recompute.
+        const long FractionalMask = (1L << FRACTIONAL_PLACES) - 1L;
+        const long IntegralMask = ~FractionalMask;
+        const long HalfFraction = 1L << (FRACTIONAL_PLACES - 1);
+
         /// <summary>
         /// Returns a number indicating the sign of a Fix64 number.
         /// Returns 1 if the value is positive, 0 if is 0, and -1 if it is negative.
@@ -96,7 +102,7 @@ namespace BetterFixedMath
         public static Fix64 Floor(Fix64 value)
         {
             // Just zero out the fractional part
-            return new Fix64((long)((ulong)value._rawValue & 0xFFFFFFFF00000000));
+            return new Fix64(value._rawValue & IntegralMask);
         }
 
         /// <summary>
@@ -105,7 +111,7 @@ namespace BetterFixedMath
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Fix64 Ceiling(Fix64 value)
         {
-            var hasFractionalPart = (value._rawValue & 0x00000000FFFFFFFF) != 0;
+            var hasFractionalPart = (value._rawValue & FractionalMask) != 0;
             return hasFractionalPart ? Floor(value) + One : value;
         }
 
@@ -116,13 +122,13 @@ namespace BetterFixedMath
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Fix64 Round(Fix64 value)
         {
-            var fractionalPart = value._rawValue & 0x00000000FFFFFFFF;
+            var fractionalPart = value._rawValue & FractionalMask;
             var integralPart = Floor(value);
-            if (fractionalPart < 0x80000000)
+            if (fractionalPart < HalfFraction)
             {
                 return integralPart;
             }
-            if (fractionalPart > 0x80000000)
+            if (fractionalPart > HalfFraction)
             {
                 return integralPart + One;
             }
@@ -474,7 +480,7 @@ namespace BetterFixedMath
 
             int integerPart = (int)Floor(x);
             // Take fractional part of exponent
-            x = new Fix64(x._rawValue & 0x00000000FFFFFFFF);
+            x = new Fix64(x._rawValue & FractionalMask);
 
             var result = One;
             var term = One;
