@@ -1,0 +1,138 @@
+// submodules/BetterFixedMath.Net/src/Fix64.GenericMath.cs
+using System;
+using System.Globalization;
+using System.Numerics;
+
+namespace BetterFixedMath;
+
+public readonly partial struct Fix64
+	: INumber<Fix64>,
+	  ISignedNumber<Fix64>,
+	  IMinMaxValue<Fix64>
+{
+	// INumberBase<Fix64> identity members
+	static Fix64 INumberBase<Fix64>.One => One;
+	static Fix64 INumberBase<Fix64>.Zero => Zero;
+	static int INumberBase<Fix64>.Radix => 2;
+	static Fix64 IAdditiveIdentity<Fix64, Fix64>.AdditiveIdentity => Zero;
+	static Fix64 IMultiplicativeIdentity<Fix64, Fix64>.MultiplicativeIdentity => One;
+
+	// ISignedNumber<Fix64>
+	static Fix64 ISignedNumber<Fix64>.NegativeOne => new Fix64(-ONE);
+
+	// IMinMaxValue<Fix64>
+	static Fix64 IMinMaxValue<Fix64>.MaxValue => MaxValue;
+	static Fix64 IMinMaxValue<Fix64>.MinValue => MinValue;
+
+	// INumberBase<Fix64> predicates
+	static bool INumberBase<Fix64>.IsCanonical(Fix64 value) => true;
+	static bool INumberBase<Fix64>.IsZero(Fix64 value) => value._rawValue == 0L;
+	static bool INumberBase<Fix64>.IsNegative(Fix64 value) => value._rawValue < 0L;
+	static bool INumberBase<Fix64>.IsPositive(Fix64 value) => value._rawValue > 0L;
+	static bool INumberBase<Fix64>.IsFinite(Fix64 value) => true;
+	static bool INumberBase<Fix64>.IsInfinity(Fix64 value) => false;
+	static bool INumberBase<Fix64>.IsPositiveInfinity(Fix64 value) => false;
+	static bool INumberBase<Fix64>.IsNegativeInfinity(Fix64 value) => false;
+	static bool INumberBase<Fix64>.IsNaN(Fix64 value) => false;
+	static bool INumberBase<Fix64>.IsInteger(Fix64 value) => (value._rawValue & FRACTIONAL_MASK) == 0L;
+	static bool INumberBase<Fix64>.IsEvenInteger(Fix64 value)
+		=> (value._rawValue & FRACTIONAL_MASK) == 0L && ((value._rawValue >> FRACTIONAL_PLACES) & 1L) == 0L;
+	static bool INumberBase<Fix64>.IsOddInteger(Fix64 value)
+		=> (value._rawValue & FRACTIONAL_MASK) == 0L && ((value._rawValue >> FRACTIONAL_PLACES) & 1L) != 0L;
+	static bool INumberBase<Fix64>.IsNormal(Fix64 value) => value._rawValue != 0L;
+	static bool INumberBase<Fix64>.IsSubnormal(Fix64 value) => false;
+	static bool INumberBase<Fix64>.IsRealNumber(Fix64 value) => true;
+	static bool INumberBase<Fix64>.IsComplexNumber(Fix64 value) => false;
+	static bool INumberBase<Fix64>.IsImaginaryNumber(Fix64 value) => false;
+
+	static Fix64 INumberBase<Fix64>.Abs(Fix64 value) => Abs(value);
+
+	static Fix64 INumberBase<Fix64>.MaxMagnitude(Fix64 x, Fix64 y) => Abs(x) >= Abs(y) ? x : y;
+	static Fix64 INumberBase<Fix64>.MaxMagnitudeNumber(Fix64 x, Fix64 y) => Abs(x) >= Abs(y) ? x : y;
+	static Fix64 INumberBase<Fix64>.MinMagnitude(Fix64 x, Fix64 y) => Abs(x) <= Abs(y) ? x : y;
+	static Fix64 INumberBase<Fix64>.MinMagnitudeNumber(Fix64 x, Fix64 y) => Abs(x) <= Abs(y) ? x : y;
+
+	// INumber<Fix64> methods — delegate to existing helpers
+	static Fix64 INumber<Fix64>.Clamp(Fix64 value, Fix64 min, Fix64 max) => Clamp(value, min, max);
+	static Fix64 INumber<Fix64>.CopySign(Fix64 value, Fix64 sign) => CopySign(value, sign);
+	static Fix64 INumber<Fix64>.Max(Fix64 x, Fix64 y) => Max(x, y);
+	static Fix64 INumber<Fix64>.MaxNumber(Fix64 x, Fix64 y) => Max(x, y);
+	static Fix64 INumber<Fix64>.Min(Fix64 x, Fix64 y) => Min(x, y);
+	static Fix64 INumber<Fix64>.MinNumber(Fix64 x, Fix64 y) => Min(x, y);
+	static int INumber<Fix64>.Sign(Fix64 value) => Sign(value);
+
+	// Parse/TryParse explicit-interface dispatch. Real implementations land in Task 16 (Fix64.Formatting.cs).
+	// Until then, these delegate to stub Parse/TryParse defined below.
+	static Fix64 INumberBase<Fix64>.Parse(string s, NumberStyles style, IFormatProvider? provider)
+		=> Parse(s, style, provider);
+	static Fix64 INumberBase<Fix64>.Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
+		=> Parse(s, style, provider);
+	static bool INumberBase<Fix64>.TryParse(string? s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
+		=> TryParse(s, style, provider, out result);
+	static bool INumberBase<Fix64>.TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
+		=> TryParse(s, style, provider, out result);
+	static Fix64 IParsable<Fix64>.Parse(string s, IFormatProvider? provider) => Parse(s, NumberStyles.Number, provider);
+	static bool IParsable<Fix64>.TryParse(string? s, IFormatProvider? provider, out Fix64 result)
+		=> TryParse(s, NumberStyles.Number, provider, out result);
+	static Fix64 ISpanParsable<Fix64>.Parse(ReadOnlySpan<char> s, IFormatProvider? provider)
+		=> Parse(s, NumberStyles.Number, provider);
+	static bool ISpanParsable<Fix64>.TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, out Fix64 result)
+		=> TryParse(s, NumberStyles.Number, provider, out result);
+
+	// TryConvertFrom*/TryConvertTo* explicit-interface dispatch — real impl lands in Task 14.
+	// Stubs: all three semantics (Checked/Saturating/Truncating) are no-ops until Task 14.
+	static bool INumberBase<Fix64>.TryConvertFromChecked<TOther>(TOther value, out Fix64 result)
+	{ result = default; return false; }
+	static bool INumberBase<Fix64>.TryConvertFromSaturating<TOther>(TOther value, out Fix64 result)
+	{ result = default; return false; }
+	static bool INumberBase<Fix64>.TryConvertFromTruncating<TOther>(TOther value, out Fix64 result)
+	{ result = default; return false; }
+	static bool INumberBase<Fix64>.TryConvertToChecked<TOther>(Fix64 value, out TOther result)
+	{ result = default!; return false; }
+	static bool INumberBase<Fix64>.TryConvertToSaturating<TOther>(Fix64 value, out TOther result)
+	{ result = default!; return false; }
+	static bool INumberBase<Fix64>.TryConvertToTruncating<TOther>(Fix64 value, out TOther result)
+	{ result = default!; return false; }
+
+	// Parse/TryParse stubs — replaced in Task 16 (Formatting). Throw to surface unimplemented use during the gap.
+	public static Fix64 Parse(string s, NumberStyles style, IFormatProvider? provider)
+		=> throw new NotImplementedException("Implemented in Task 16");
+	public static Fix64 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
+		=> throw new NotImplementedException("Implemented in Task 16");
+	public static bool TryParse(string? s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
+		{ result = default; return false; }
+	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
+		{ result = default; return false; }
+
+	// IFormattable / ISpanFormattable — real impl lands in Task 16.
+	// Stubs delegate to the existing ToString() override for now.
+	string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => ToString();
+	bool ISpanFormattable.TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+	{
+		string s = ToString();
+		if (s.TryCopyTo(destination))
+		{
+			charsWritten = s.Length;
+			return true;
+		}
+		charsWritten = 0;
+		return false;
+	}
+
+	// IComparable (non-generic) — required transitively by INumber<T>.
+	int IComparable.CompareTo(object? obj)
+	{
+		if (obj is Fix64 other) return CompareTo(other);
+		if (obj is null) return 1;
+		throw new ArgumentException($"Object must be of type {nameof(Fix64)}", nameof(obj));
+	}
+
+	// Operators required by IIncrementOperators / IDecrementOperators / IUnaryPlusOperators
+	// (all transitively pulled in by INumber<Fix64>). Task 15 may refine these.
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+	public static Fix64 operator ++(Fix64 x) => x + One;
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+	public static Fix64 operator --(Fix64 x) => x - One;
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+	public static Fix64 operator +(Fix64 x) => x;
+}
