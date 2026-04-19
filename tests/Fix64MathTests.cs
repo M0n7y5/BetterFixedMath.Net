@@ -115,4 +115,25 @@ public class Fix64MathTests
 	{
 		Assert.Equal(F(expected), Fix64.Remap(F(value), F(inMin), F(inMax), F(outMin), F(outMax)));
 	}
+
+	[Theory]
+	[InlineData(1.75, 0.75)]
+	[InlineData(-0.25, 0.75)]
+	[InlineData(0.0, 0.0)]
+	[InlineData(-1.0, 0.0)]
+	[InlineData(2.0, 0.0)]
+	public void Frac_AlwaysNonNegative(double value, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.Frac(F(value)));
+	}
+
+	[Theory]
+	[InlineData(1.75, 1.0)]
+	[InlineData(-1.75, -1.0)]
+	[InlineData(0.0, 0.0)]
+	[InlineData(2.0, 2.0)]
+	public void Truncate_TowardZero(double value, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.Truncate(F(value)));
+	}
 }

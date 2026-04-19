@@ -40,4 +40,10 @@ public readonly partial struct Fix64
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Fix64 Remap(Fix64 value, Fix64 inMin, Fix64 inMax, Fix64 outMin, Fix64 outMax)
 		=> Lerp(outMin, outMax, InverseLerp(inMin, inMax, value));
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 Frac(Fix64 value) => value - Floor(value);
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 Truncate(Fix64 value) => value >= Zero ? Floor(value) : Ceiling(value);
 }
