@@ -1,4 +1,4 @@
-namespace FixMath.NET 
+namespace BetterFixedMath 
 {
     partial struct Fix64 
     {
