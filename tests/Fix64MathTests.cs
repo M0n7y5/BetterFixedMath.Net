@@ -199,4 +199,35 @@ public class Fix64MathTests
 		Fix64 result = Fix64.Pi * Fix64.RadToDeg;
 		Assert.True(Fix64.ApproximatelyEqual((Fix64)180, result, F(0.0001)), $"expected 180, got {(double)result}");
 	}
+
+	[Fact]
+	public void NormalizeAngle_Zero_ReturnsZero()
+	{
+		Assert.Equal(Fix64.Zero, Fix64.NormalizeAngle(Fix64.Zero));
+	}
+
+	[Fact]
+	public void NormalizeAngle_AboveRange_Wraps()
+	{
+		Fix64 input = Fix64.Pi + Fix64.PiOver2;
+		Fix64 expected = -Fix64.PiOver2;
+		Fix64 tolerance = F(0.0001);
+		Assert.True(Fix64.ApproximatelyEqual(expected, Fix64.NormalizeAngle(input), tolerance));
+	}
+
+	[Fact]
+	public void NormalizeAngle_BelowRange_Wraps()
+	{
+		Fix64 input = -Fix64.Pi - Fix64.PiOver2;
+		Fix64 expected = Fix64.PiOver2;
+		Fix64 tolerance = F(0.0001);
+		Assert.True(Fix64.ApproximatelyEqual(expected, Fix64.NormalizeAngle(input), tolerance));
+	}
+
+	[Fact]
+	public void NormalizeAngle_InRange_Identity()
+	{
+		Fix64 input = Fix64.PiOver2 / (Fix64)2;
+		Assert.Equal(input, Fix64.NormalizeAngle(input));
+	}
 }

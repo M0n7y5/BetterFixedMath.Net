@@ -72,4 +72,14 @@ public readonly partial struct Fix64
 
 	public static readonly Fix64 DegToRad = Pi / (Fix64)180;
 	public static readonly Fix64 RadToDeg = (Fix64)180 / Pi;
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 NormalizeAngle(Fix64 radians)
+	{
+		Fix64 twoPi = PiTimes2;
+		Fix64 wrapped = radians % twoPi;
+		if (wrapped > Pi) wrapped -= twoPi;
+		else if (wrapped < -Pi) wrapped += twoPi;
+		return wrapped;
+	}
 }
