@@ -461,10 +461,9 @@ namespace BetterFixedMath.Tests
             }
         }
 
-        [Fact(Skip = "decimal.op_Modulus throws OverflowException on .NET 10 for extreme Fix64 values; oracle not usable without rework. Phase 2 will replace the decimal-based oracle.")]
+        [Fact]
         public void Modulus()
         {
-            var deltas = new List<decimal>();
             foreach (var operand1 in m_testCases)
             {
                 foreach (var operand2 in m_testCases)
@@ -478,19 +477,16 @@ namespace BetterFixedMath.Tests
                     }
                     else
                     {
-                        var d1 = (decimal)f1;
-                        var d2 = (decimal)f2;
-                        var actual = (decimal)(f1 % f2);
-                        var expected = d1 % d2;
-                        var delta = Math.Abs(expected - actual);
-                        deltas.Add(delta);
-                        Assert.True(delta <= 60 * Fix64.Precision, string.Format("{0} % {1} = expected {2} but got {3}", f1, f2, expected, actual));
+                        // Raw-long oracle: mirrors Fix64.operator %, which is `new Fix64(x._rawValue % y._rawValue)`
+                        // with a special case for (long.MinValue % -1) — that would throw OverflowException on the
+                        // CLR, so the operator explicitly returns 0 for that pair.
+                        // This bit-identity test guards against regressions in operator % and avoids decimal.op_Modulus
+                        // OverflowException on .NET 10 for extreme Fix64 values.
+                        var expectedRaw = (operand1 == long.MinValue && operand2 == -1L) ? 0L : operand1 % operand2;
+                        Assert.Equal(expectedRaw, (f1 % f2).RawValue);
                     }
                 }
             }
-            Console.WriteLine("Max error: {0} ({1} times precision)", deltas.Max(), deltas.Max() / Fix64.Precision);
-            Console.WriteLine("Average precision: {0} ({1} times precision)", deltas.Average(), deltas.Average() / Fix64.Precision);
-            Console.WriteLine("failed: {0}%", deltas.Count(d => d > Fix64.Precision) * 100.0 / deltas.Count);
         }
 
         //[Fact]
