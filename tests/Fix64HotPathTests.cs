@@ -121,4 +121,27 @@ public class Fix64HotPathTests
         var cosPiOver2 = Fix64.Cos(Fix64.PiOver2);
         Assert.True(Math.Abs(cosPiOver2.RawValue) < 0x10);
     }
+
+    [Fact]
+    public void MulChecked_WithinRange_MatchesOperatorMul()
+    {
+        Fix64 a = (Fix64)3.5m;
+        Fix64 b = (Fix64)4.25m;
+        Assert.Equal((a * b).RawValue, Fix64.MulChecked(a, b).RawValue);
+    }
+
+    [Fact]
+    public void MulChecked_OverflowsFix64_Throws()
+    {
+        Fix64 big = (Fix64)50000;
+        Assert.Throws<OverflowException>(() => Fix64.MulChecked(big, big));
+    }
+
+    [Fact]
+    public void MulChecked_NegativeOverflow_Throws()
+    {
+        Fix64 big = (Fix64)50000;
+        Fix64 negBig = -big;
+        Assert.Throws<OverflowException>(() => Fix64.MulChecked(big, negBig));
+    }
 }

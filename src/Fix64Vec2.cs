@@ -53,28 +53,8 @@ public readonly partial struct Fix64Vec2
     /// Fix64 range (components above ~46340 overflow). Use <see cref="LengthSquaredWide"/> for
     /// large-magnitude vectors (e.g. arena positions in the 30–60 km range).
     /// </summary>
-    public Fix64 LengthSquared() => MulChecked(X, X) + MulChecked(Y, Y);
+    public Fix64 LengthSquared() => Fix64.MulChecked(X, X) + Fix64.MulChecked(Y, Y);
     public Fix64 Length() => Fix64.Sqrt(LengthSquared());
-
-    /// <summary>
-    /// Multiplies two Fix64 values and throws <see cref="OverflowException"/> if the result
-    /// overflows Fix64 range (instead of saturating like the normal operator).
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Fix64 MulChecked(Fix64 x, Fix64 y)
-    {
-        const int NUM_BITS = 64;
-        const int FRACTIONAL_PLACES = 32;
-        long xl = x.RawValue;
-        long yl = y.RawValue;
-        long hi = Math.BigMul(xl, yl, out long lo);
-        long result = (hi << (NUM_BITS - FRACTIONAL_PLACES)) | (long)((ulong)lo >> FRACTIONAL_PLACES);
-        long expectedHighOfHi = result >> (NUM_BITS - 1);
-        long actualHighOfHi = hi >> (FRACTIONAL_PLACES - 1);
-        if (actualHighOfHi != expectedHighOfHi)
-            throw new OverflowException("Fix64 multiplication overflow in LengthSquared.");
-        return Fix64.FromRaw(result);
-    }
 
     // --- Magnitude (wide — never overflow) ---
     public Fix64Wide LengthSquaredWide()

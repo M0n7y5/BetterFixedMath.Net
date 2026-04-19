@@ -250,6 +250,31 @@ namespace BetterFixedMath
             return new Fix64(sum);
         }
 
+        /// <summary>
+        /// Overflow-checked multiplication: returns x * y, or throws <see cref="OverflowException"/>
+        /// if the result would overflow Fix64's Q31.32 range. The normal <c>operator *</c> saturates
+        /// silently on overflow; use this when silent saturation would hide a bug (e.g. magnitude
+        /// accumulation in vector types). For overflow-free magnitude ops, prefer the Wide-variant
+        /// paths (<see cref="Fix64Wide"/>).
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Fix64 MulChecked(Fix64 x, Fix64 y)
+        {
+            long xl = x._rawValue;
+            long yl = y._rawValue;
+
+            long hi = Math.BigMul(xl, yl, out long lo);
+            long result = (hi << (NUM_BITS - FRACTIONAL_PLACES)) | (long)((ulong)lo >> FRACTIONAL_PLACES);
+
+            long expectedHighOfHi = result >> (NUM_BITS - 1);
+            long actualHighOfHi = hi >> (FRACTIONAL_PLACES - 1);
+
+            if (actualHighOfHi != expectedHighOfHi)
+                throw new OverflowException("Fix64 multiplication overflow.");
+
+            return new Fix64(result);
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static int CountLeadingZeroes(ulong x) => BitOperations.LeadingZeroCount(x);
 
