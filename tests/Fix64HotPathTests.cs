@@ -51,6 +51,8 @@ public class Fix64HotPathTests
         Assert.Equal(Fix64.MaxValue.RawValue, (Fix64.MaxValue * (Fix64)2).RawValue);
         // Saturation: MinValue * -1 saturates to MaxValue (by Phase 1's sign-XOR rule)
         Assert.Equal(Fix64.MaxValue.RawValue, (Fix64.MinValue * -Fix64.One).RawValue);
+        // Saturation: MinValue * MinValue — both operands negative, true product overflows positive
+        Assert.Equal(Fix64.MaxValue.RawValue, (Fix64.MinValue * Fix64.MinValue).RawValue);
     }
 
     [Fact]

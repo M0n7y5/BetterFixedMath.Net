@@ -194,15 +194,6 @@ namespace BetterFixedMath
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static long AddOverflowHelper(long x, long y, ref bool overflow)
-        {
-            var sum = x + y;
-            // x + y overflows if sign(x) ^ sign(y) != sign(sum)
-            overflow |= ((x ^ y ^ sum) & MIN_VALUE) != 0;
-            return sum;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Fix64 operator *(Fix64 x, Fix64 y)
         {
             long xl = x._rawValue;
@@ -218,7 +209,7 @@ namespace BetterFixedMath
             // Overflow detection: after the shift, the discarded high bits of `hi` must equal
             // the sign-extended value of `result`. Compare them; mismatch = overflow.
             long expectedHighOfHi = result >> (NUM_BITS - 1);              // -1 if result < 0, else 0
-            long actualHighOfHi = hi >> (FRACTIONAL_PLACES - 1);           // bits above the F-1 boundary
+            long actualHighOfHi = hi >> (FRACTIONAL_PLACES - 1);           // top 33 bits of hi: must equal sign of result
 
             if (actualHighOfHi != expectedHighOfHi)
             {
