@@ -61,8 +61,7 @@ public readonly partial struct Fix64
 	static Fix64 INumber<Fix64>.MinNumber(Fix64 x, Fix64 y) => Min(x, y);
 	static int INumber<Fix64>.Sign(Fix64 value) => Sign(value);
 
-	// Parse/TryParse explicit-interface dispatch. Real implementations land in Task 16 (Fix64.Formatting.cs).
-	// Until then, these delegate to stub Parse/TryParse defined below.
+	// Parse/TryParse explicit-interface dispatch — delegates to real implementations in Fix64.Formatting.cs.
 	static Fix64 INumberBase<Fix64>.Parse(string s, NumberStyles style, IFormatProvider? provider)
 		=> Parse(s, style, provider);
 	static Fix64 INumberBase<Fix64>.Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
@@ -169,37 +168,6 @@ public readonly partial struct Fix64
 		=> TryConvertToImpl(value, out result, isChecked: false);
 	internal static bool TryConvertToDoubleForTest(Fix64 value, out double result)
 		=> TryConvertToImpl(value, out result, isChecked: false);
-
-	// Parse/TryParse stubs — replaced by real implementations in Fix64.Formatting.cs during Task 16.
-	// Parse throws so stray use surfaces loudly; TryParse returns false so conformance dispatch
-	// is well-defined in the Task 12–15 gap window (callers get `default, false` which matches
-	// the real "malformed input" contract).
-	private const string ParseStubMessage = "Fix64.Parse is implemented in Task 16 (Fix64.Formatting.cs)";
-	public static Fix64 Parse(string s, NumberStyles style, IFormatProvider? provider)
-		=> throw new NotImplementedException(ParseStubMessage);
-	public static Fix64 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
-		=> throw new NotImplementedException(ParseStubMessage);
-	public static bool TryParse(string? s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
-		{ result = default; return false; }
-	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
-		{ result = default; return false; }
-
-	// --- Stubs required by INumberBase<T>'s transitive interfaces.
-	// Replaced by real implementations in Fix64.Formatting.cs during Task 16.
-	// When Task 16 lands, these MUST be deleted from this file to avoid duplicate
-	// explicit-interface implementations (same pattern as the Parse stubs above).
-	string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => ToString();
-	bool ISpanFormattable.TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
-	{
-		string s = ToString();
-		if (s.TryCopyTo(destination))
-		{
-			charsWritten = s.Length;
-			return true;
-		}
-		charsWritten = 0;
-		return false;
-	}
 
 	// IComparable (non-generic) — required transitively by INumber<T>.
 	int IComparable.CompareTo(object? obj)

@@ -935,12 +935,6 @@ namespace BetterFixedMath
             return _rawValue.CompareTo(other._rawValue);
         }
 
-        public override string ToString()
-        {
-            // Up to 10 decimal places
-            return ((decimal)this).ToString("0.##########");
-        }
-
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Fix64 FromRaw(long rawValue)
         {
