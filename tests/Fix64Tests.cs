@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using Xunit;
 
-namespace FixMath.NET
+namespace BetterFixedMath.Tests
 {
     public class Fix64Tests
     {
