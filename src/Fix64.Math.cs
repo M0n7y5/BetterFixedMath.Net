@@ -12,4 +12,15 @@ public readonly partial struct Fix64
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Fix64 Max(Fix64 a, Fix64 b) => a >= b ? a : b;
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 Clamp(Fix64 value, Fix64 min, Fix64 max)
+	{
+		if (value < min) return min;
+		if (value > max) return max;
+		return value;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 Saturate(Fix64 value) => Clamp(value, Zero, One);
 }

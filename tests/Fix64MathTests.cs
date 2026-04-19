@@ -43,4 +43,25 @@ public class Fix64MathTests
 	{
 		Assert.Equal(Fix64.MaxValue, Fix64.Max(Fix64.MinValue, Fix64.MaxValue));
 	}
+
+	[Theory]
+	[InlineData(5.0, 0.0, 10.0, 5.0)]
+	[InlineData(-1.0, 0.0, 10.0, 0.0)]
+	[InlineData(11.0, 0.0, 10.0, 10.0)]
+	[InlineData(3.0, 3.0, 3.0, 3.0)]
+	public void Clamp_Works(double value, double min, double max, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.Clamp(F(value), F(min), F(max)));
+	}
+
+	[Theory]
+	[InlineData(0.5, 0.5)]
+	[InlineData(-0.1, 0.0)]
+	[InlineData(1.1, 1.0)]
+	[InlineData(0.0, 0.0)]
+	[InlineData(1.0, 1.0)]
+	public void Saturate_ClampsToUnitInterval(double value, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.Saturate(F(value)));
+	}
 }
