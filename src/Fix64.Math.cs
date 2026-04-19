@@ -56,4 +56,14 @@ public readonly partial struct Fix64
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static bool ApproximatelyEqual(Fix64 a, Fix64 b, Fix64 epsilon) => Abs(a - b) <= epsilon;
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 MoveTowards(Fix64 current, Fix64 target, Fix64 maxDelta)
+	{
+		Fix64 delta = target - current;
+		Fix64 absDelta = Abs(delta);
+		Fix64 absMax = Abs(maxDelta);
+		if (absDelta <= absMax) return target;
+		return current + CopySign(absMax, delta);
+	}
 }

@@ -158,4 +158,15 @@ public class Fix64MathTests
 	{
 		Assert.Equal(expected, Fix64.ApproximatelyEqual(F(a), F(b), F(epsilon)));
 	}
+
+	[Theory]
+	[InlineData(0.0, 10.0, 1.0, 1.0)]
+	[InlineData(10.0, 0.0, 1.0, 9.0)]
+	[InlineData(0.0, 10.0, 20.0, 10.0)]
+	[InlineData(10.0, 10.0, 5.0, 10.0)]
+	[InlineData(0.0, 10.0, -3.0, 3.0)]
+	public void MoveTowards_Works(double current, double target, double maxDelta, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.MoveTowards(F(current), F(target), F(maxDelta)));
+	}
 }
