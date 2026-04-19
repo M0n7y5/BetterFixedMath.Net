@@ -89,4 +89,53 @@ public class Fix64GenericMathTests
 		Assert.Equal(Fix64.One, OneVia<Fix64>());
 		Assert.Equal(Fix64.Zero, ZeroVia<Fix64>());
 	}
+
+	private static T MaxVia<T>(T x, T y) where T : INumber<T> => T.Max(x, y);
+	private static T MinVia<T>(T x, T y) where T : INumber<T> => T.Min(x, y);
+	private static T ClampVia<T>(T x, T lo, T hi) where T : INumber<T> => T.Clamp(x, lo, hi);
+	private static T CopySignVia<T>(T x, T s) where T : INumber<T> => T.CopySign(x, s);
+	private static int SignVia<T>(T x) where T : INumber<T> => T.Sign(x);
+	private static T NegativeOneVia<T>() where T : ISignedNumber<T> => T.NegativeOne;
+
+	[Fact]
+	public void Max_ReturnsLarger()
+	{
+		Assert.Equal((Fix64)5, MaxVia((Fix64)3, (Fix64)5));
+		Assert.Equal((Fix64)5, MaxVia((Fix64)5, (Fix64)3));
+	}
+
+	[Fact]
+	public void Min_ReturnsSmaller()
+	{
+		Assert.Equal((Fix64)3, MinVia((Fix64)3, (Fix64)5));
+	}
+
+	[Fact]
+	public void Clamp_BoundsValue()
+	{
+		Assert.Equal((Fix64)5, ClampVia((Fix64)10, Fix64.Zero, (Fix64)5));
+		Assert.Equal(Fix64.Zero, ClampVia(-Fix64.One, Fix64.Zero, (Fix64)5));
+		Assert.Equal((Fix64)3, ClampVia((Fix64)3, Fix64.Zero, (Fix64)5));
+	}
+
+	[Fact]
+	public void CopySign_AppliesSignOfSecondArg()
+	{
+		Assert.Equal((Fix64)(-3), CopySignVia((Fix64)3, -Fix64.One));
+		Assert.Equal((Fix64)3, CopySignVia(-(Fix64)3, Fix64.One));
+	}
+
+	[Fact]
+	public void Sign_RoutesToFix64Sign()
+	{
+		Assert.Equal(0, SignVia(Fix64.Zero));
+		Assert.Equal(1, SignVia(Fix64.One));
+		Assert.Equal(-1, SignVia(-Fix64.One));
+	}
+
+	[Fact]
+	public void NegativeOne_EqualsMinusOne()
+	{
+		Assert.Equal(-Fix64.One, NegativeOneVia<Fix64>());
+	}
 }
