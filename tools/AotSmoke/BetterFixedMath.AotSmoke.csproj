@@ -16,7 +16,11 @@
     <ProjectReference Include="..\..\src\BetterFixedMath.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="MemoryPack" Version="1.21.*" />
-  </ItemGroup>
+  <!-- MemoryPack 1.21.x (net8.0 NuGet) cannot be used under PublishAot=true +
+       TreatWarningsAsErrors=true: its TypeHelpers.Cache<T> and
+       MemoryPackFormatterProvider.Cache<T> static constructors use
+       MakeGenericMethod / Activator.CreateInstance, producing IL2104 + IL3053
+       for every caller.  The blittable roundtrip in Program.cs uses
+       MemoryMarshal.AsBytes instead (zero-reflection, fully AOT-safe).
+       Re-add MemoryPack when upstream ships AOT-annotated assemblies. -->
 </Project>
