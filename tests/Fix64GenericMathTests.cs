@@ -140,6 +140,26 @@ public class Fix64GenericMathTests
 		Assert.Equal(-Fix64.One, NegativeOneVia<Fix64>());
 	}
 
+	private static T AddVia<T>(T a, T b) where T : IAdditionOperators<T, T, T> => a + b;
+	private static T SubVia<T>(T a, T b) where T : ISubtractionOperators<T, T, T> => a - b;
+	private static T MulVia<T>(T a, T b) where T : IMultiplyOperators<T, T, T> => a * b;
+	private static T DivVia<T>(T a, T b) where T : IDivisionOperators<T, T, T> => a / b;
+	private static T NegVia<T>(T a) where T : IUnaryNegationOperators<T, T> => -a;
+	private static T IncVia<T>(T a) where T : IIncrementOperators<T> => ++a;
+	private static T DecVia<T>(T a) where T : IDecrementOperators<T> => --a;
+
+	[Fact]
+	public void Operators_DispatchViaInterface()
+	{
+		Assert.Equal((Fix64)5, AddVia((Fix64)2, (Fix64)3));
+		Assert.Equal((Fix64)(-1), SubVia((Fix64)2, (Fix64)3));
+		Assert.Equal((Fix64)6, MulVia((Fix64)2, (Fix64)3));
+		Assert.Equal((Fix64)2, DivVia((Fix64)6, (Fix64)3));
+		Assert.Equal((Fix64)(-2), NegVia((Fix64)2));
+		Assert.Equal((Fix64)3, IncVia((Fix64)2));
+		Assert.Equal((Fix64)1, DecVia((Fix64)2));
+	}
+
 	[Fact]
 	public void TryConvertFrom_Int_Roundtrips()
 	{
