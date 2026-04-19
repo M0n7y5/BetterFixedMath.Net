@@ -46,4 +46,14 @@ public readonly partial struct Fix64
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Fix64 Truncate(Fix64 value) => value >= Zero ? Floor(value) : Ceiling(value);
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 CopySign(Fix64 magnitude, Fix64 sign)
+	{
+		Fix64 abs = Abs(magnitude);
+		return sign < Zero ? -abs : abs;
+	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool ApproximatelyEqual(Fix64 a, Fix64 b, Fix64 epsilon) => Abs(a - b) <= epsilon;
 }

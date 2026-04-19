@@ -136,4 +136,26 @@ public class Fix64MathTests
 	{
 		Assert.Equal(F(expected), Fix64.Truncate(F(value)));
 	}
+
+	[Theory]
+	[InlineData(3.0, 2.0, 3.0)]
+	[InlineData(-3.0, 2.0, 3.0)]
+	[InlineData(3.0, -2.0, -3.0)]
+	[InlineData(-3.0, -2.0, -3.0)]
+	[InlineData(3.0, 0.0, 3.0)]
+	[InlineData(-3.0, 0.0, 3.0)]
+	public void CopySign_TransfersSignFromSecondArg(double magnitude, double sign, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.CopySign(F(magnitude), F(sign)));
+	}
+
+	[Theory]
+	[InlineData(1.0, 1.0, 0.0, true)]
+	[InlineData(1.0, 1.00001, 0.001, true)]
+	[InlineData(1.0, 1.01, 0.001, false)]
+	[InlineData(1.0, -1.0, 0.001, false)]
+	public void ApproximatelyEqual_Works(double a, double b, double epsilon, bool expected)
+	{
+		Assert.Equal(expected, Fix64.ApproximatelyEqual(F(a), F(b), F(epsilon)));
+	}
 }
