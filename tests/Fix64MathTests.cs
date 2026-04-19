@@ -230,4 +230,20 @@ public class Fix64MathTests
 		Fix64 input = Fix64.PiOver2 / (Fix64)2;
 		Assert.Equal(input, Fix64.NormalizeAngle(input));
 	}
+
+	[Fact]
+	public void DeltaAngle_Small_Direct()
+	{
+		Fix64 delta = Fix64.DeltaAngle(Fix64.Zero, Fix64.PiOver2 / (Fix64)2);
+		Assert.True(Fix64.ApproximatelyEqual(Fix64.PiOver2 / (Fix64)2, delta, F(0.0001)));
+	}
+
+	[Fact]
+	public void DeltaAngle_AcrossPiBoundary_TakesShortArc()
+	{
+		Fix64 from = Fix64.Pi - F(0.1);
+		Fix64 to = -Fix64.Pi + F(0.1);
+		Fix64 delta = Fix64.DeltaAngle(from, to);
+		Assert.True(Fix64.ApproximatelyEqual(F(0.2), delta, F(0.001)), $"expected ~0.2, got {(double)delta}");
+	}
 }

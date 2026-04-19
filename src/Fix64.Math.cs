@@ -82,4 +82,8 @@ public readonly partial struct Fix64
 		else if (wrapped < -Pi) wrapped += twoPi;
 		return wrapped;
 	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 DeltaAngle(Fix64 fromRadians, Fix64 toRadians)
+		=> NormalizeAngle(toRadians - fromRadians);
 }
