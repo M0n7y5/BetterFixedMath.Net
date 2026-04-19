@@ -29,4 +29,11 @@ public readonly partial struct Fix64
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Fix64 InverseLerp(Fix64 a, Fix64 b, Fix64 value) => (value - a) / (b - a);
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 SmoothStep(Fix64 edge0, Fix64 edge1, Fix64 x)
+	{
+		Fix64 t = Saturate((x - edge0) / (edge1 - edge0));
+		return t * t * ((Fix64)3 - (Fix64)2 * t);
+	}
 }

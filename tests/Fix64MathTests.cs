@@ -90,4 +90,20 @@ public class Fix64MathTests
 	{
 		Assert.Throws<System.DivideByZeroException>(() => Fix64.InverseLerp(F(3), F(3), F(3)));
 	}
+
+	[Theory]
+	[InlineData(0.0, 1.0, -0.5, 0.0)]
+	[InlineData(0.0, 1.0, 0.0, 0.0)]
+	[InlineData(0.0, 1.0, 1.0, 1.0)]
+	[InlineData(0.0, 1.0, 1.5, 1.0)]
+	public void SmoothStep_EdgeCases_AreExact(double edge0, double edge1, double x, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.SmoothStep(F(edge0), F(edge1), F(x)));
+	}
+
+	[Fact]
+	public void SmoothStep_Midpoint_IsHalf()
+	{
+		Assert.Equal(F(0.5), Fix64.SmoothStep(F(0.0), F(1.0), F(0.5)));
+	}
 }
