@@ -96,4 +96,11 @@ public readonly partial struct Fix64
 		if (absDelta <= absMax) return NormalizeAngle(targetRadians);
 		return NormalizeAngle(currentRadians + CopySign(absMax, delta));
 	}
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 LerpAngle(Fix64 aRadians, Fix64 bRadians, Fix64 t)
+	{
+		Fix64 delta = DeltaAngle(aRadians, bRadians);
+		return NormalizeAngle(aRadians + delta * t);
+	}
 }

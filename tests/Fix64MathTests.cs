@@ -270,4 +270,21 @@ public class Fix64MathTests
 		Fix64 expected = Fix64.NormalizeAngle(from + F(0.05));
 		Assert.True(Fix64.ApproximatelyEqual(expected, result, F(0.001)));
 	}
+
+	[Fact]
+	public void LerpAngle_Halfway_SmallArc()
+	{
+		Fix64 result = Fix64.LerpAngle(Fix64.Zero, Fix64.PiOver2, F(0.5));
+		Assert.True(Fix64.ApproximatelyEqual(Fix64.PiOver2 / (Fix64)2, result, F(0.001)));
+	}
+
+	[Fact]
+	public void LerpAngle_AcrossPiBoundary_UsesShortArc()
+	{
+		Fix64 from = Fix64.Pi - F(0.2);
+		Fix64 to = -Fix64.Pi + F(0.2);
+		Fix64 result = Fix64.LerpAngle(from, to, F(0.5));
+		Assert.True(Fix64.ApproximatelyEqual(Fix64.Pi, Fix64.Abs(result), F(0.001)),
+			$"expected |result| ~ pi, got {(double)result}");
+	}
 }
