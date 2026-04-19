@@ -18,6 +18,16 @@ public readonly partial struct Fix64
     public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         => ((decimal)this).TryFormat(utf8Destination, out bytesWritten, format, provider);
 
+    // Converts a decimal value to Fix64 using round-to-nearest (AwayFromZero) rather than the
+    // truncation that the explicit cast operator applies.  This ensures that the decimal
+    // representation produced by ToString() round-trips bit-identically back to the original
+    // Fix64 value: decimal's string form is exact, but multiplying by 2^32 can introduce a tiny
+    // sub-ULP residual (e.g. -7654800384476548610.9999…) that truncation rounds the wrong way.
+    private static Fix64 FromDecimalRounded(decimal d)
+        => FromRaw((long)decimal.Round(d * ONE_DECIMAL, 0, MidpointRounding.AwayFromZero));
+
+    private const decimal ONE_DECIMAL = (decimal)(1L << 32);
+
     public static Fix64 Parse(string s, NumberStyles style, IFormatProvider? provider)
     {
         var d = decimal.Parse(s, style, provider);
@@ -25,7 +35,7 @@ public readonly partial struct Fix64
         {
             throw new OverflowException();
         }
-        return (Fix64)d;
+        return FromDecimalRounded(d);
     }
 
     public static Fix64 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
@@ -35,14 +45,14 @@ public readonly partial struct Fix64
         {
             throw new OverflowException();
         }
-        return (Fix64)d;
+        return FromDecimalRounded(d);
     }
 
     public static bool TryParse(string? s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
     {
         if (decimal.TryParse(s, style, provider, out var d) && d <= (decimal)MaxValue && d >= (decimal)MinValue)
         {
-            result = (Fix64)d;
+            result = FromDecimalRounded(d);
             return true;
         }
         result = default;
@@ -53,7 +63,7 @@ public readonly partial struct Fix64
     {
         if (decimal.TryParse(s, style, provider, out var d) && d <= (decimal)MaxValue && d >= (decimal)MinValue)
         {
-            result = (Fix64)d;
+            result = FromDecimalRounded(d);
             return true;
         }
         result = default;
