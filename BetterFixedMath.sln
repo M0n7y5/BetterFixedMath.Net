@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BetterFixedMath.Tests", "te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BetterFixedMath.Benchmarks", "tools\Benchmarks\BetterFixedMath.Benchmarks.csproj", "{B58D3009-5213-4F4B-B082-0D478E539CDE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BetterFixedMath.AotSmoke", "tools\AotSmoke\BetterFixedMath.AotSmoke.csproj", "{7E2F0732-E0A9-4892-9C26-699E02FE393D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -75,6 +77,18 @@ Global
 		{B58D3009-5213-4F4B-B082-0D478E539CDE}.Release|x64.Build.0 = Release|Any CPU
 		{B58D3009-5213-4F4B-B082-0D478E539CDE}.Release|x86.ActiveCfg = Release|Any CPU
 		{B58D3009-5213-4F4B-B082-0D478E539CDE}.Release|x86.Build.0 = Release|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Debug|x64.Build.0 = Debug|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Debug|x86.Build.0 = Debug|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Release|x64.ActiveCfg = Release|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Release|x64.Build.0 = Release|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Release|x86.ActiveCfg = Release|Any CPU
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -84,5 +98,6 @@ Global
 		{51FAA752-A8A5-4A59-95F9-7BC7F8ED5210} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{5BDA68A7-56A1-4C9D-87D7-8638053023BF} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{B58D3009-5213-4F4B-B082-0D478E539CDE} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
+		{7E2F0732-E0A9-4892-9C26-699E02FE393D} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 	EndGlobalSection
 EndGlobal
