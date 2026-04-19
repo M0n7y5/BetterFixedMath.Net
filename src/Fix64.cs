@@ -724,39 +724,18 @@ namespace BetterFixedMath
 
         /// <summary>
         /// Returns the tangent of x.
+        /// Computed as Sin(x) / Cos(x). Returns ±MaxValue at asymptotes (Cos(x) == 0).
         /// </summary>
-        /// <remarks>
-        /// This function is not well-tested. It may be wildly inaccurate.
-        /// </remarks>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Fix64 Tan(Fix64 x)
         {
-            var clampedPi = x._rawValue % PI;
-            var flip = false;
-            if (clampedPi < 0)
+            var sin = Sin(x);
+            var cos = Cos(x);
+            if (cos._rawValue == 0L)
             {
-                clampedPi = -clampedPi;
-                flip = true;
+                return sin._rawValue >= 0 ? MaxValue : MinValue;
             }
-            if (clampedPi > PI_OVER_2)
-            {
-                flip = !flip;
-                clampedPi = PI_OVER_2 - (clampedPi - PI_OVER_2);
-            }
-
-            var clamped = new Fix64(clampedPi);
-
-            // Find the two closest values in the LUT and perform linear interpolation
-            var rawIndex = FastMul(clamped, LutInterval);
-            var roundedIndex = Round(rawIndex);
-            var indexError = FastSub(rawIndex, roundedIndex);
-
-            var nearestValue = new Fix64(TanLut[(int)roundedIndex]);
-            var secondNearestValue = new Fix64(TanLut[(int)roundedIndex + Sign(indexError)]);
-
-            var delta = FastMul(indexError, FastAbs(FastSub(nearestValue, secondNearestValue)))._rawValue;
-            var interpolatedValue = nearestValue._rawValue + delta;
-            var finalValue = flip ? -interpolatedValue : interpolatedValue;
-            return new Fix64(finalValue);
+            return sin / cos;
         }
 
         /// <summary>
