@@ -311,6 +311,10 @@ namespace BetterFixedMath
             return result;
         }
 
+        // Test-only accessor; internal so xUnit (with InternalsVisibleTo) can call it.
+        // Not part of the public API.
+        internal static int CountLeadingZeroesForTest(ulong x) => CountLeadingZeroes(x);
+
         public static Fix64 operator /(Fix64 x, Fix64 y)
         {
             var xl = x._rawValue;
