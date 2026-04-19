@@ -202,82 +202,31 @@ namespace BetterFixedMath
             return sum;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Fix64 operator *(Fix64 x, Fix64 y)
         {
+            long xl = x._rawValue;
+            long yl = y._rawValue;
 
-            var xl = x._rawValue;
-            var yl = y._rawValue;
+            // 64x64 -> 128: hi:lo holds the full signed product.
+            long hi = Math.BigMul(xl, yl, out long lo);
 
-            var xlo = (ulong)(xl & 0x00000000FFFFFFFF);
-            var xhi = xl >> FRACTIONAL_PLACES;
-            var ylo = (ulong)(yl & 0x00000000FFFFFFFF);
-            var yhi = yl >> FRACTIONAL_PLACES;
+            // Q[N-1-F].F * Q[N-1-F].F -> Q[2N-2-2F].2F. Shift right by F to recover Q[N-1-F].F:
+            //   result = (hi << (N - F)) | ((ulong)lo >> F)
+            long result = (hi << (NUM_BITS - FRACTIONAL_PLACES)) | (long)((ulong)lo >> FRACTIONAL_PLACES);
 
-            var lolo = xlo * ylo;
-            var lohi = (long)xlo * yhi;
-            var hilo = xhi * (long)ylo;
-            var hihi = xhi * yhi;
+            // Overflow detection: after the shift, the discarded high bits of `hi` must equal
+            // the sign-extended value of `result`. Compare them; mismatch = overflow.
+            long expectedHighOfHi = result >> (NUM_BITS - 1);              // -1 if result < 0, else 0
+            long actualHighOfHi = hi >> (FRACTIONAL_PLACES - 1);           // bits above the F-1 boundary
 
-            var loResult = lolo >> FRACTIONAL_PLACES;
-            var midResult1 = lohi;
-            var midResult2 = hilo;
-            var hiResult = hihi << FRACTIONAL_PLACES;
-
-            bool overflow = false;
-            var sum = AddOverflowHelper((long)loResult, midResult1, ref overflow);
-            sum = AddOverflowHelper(sum, midResult2, ref overflow);
-            sum = AddOverflowHelper(sum, hiResult, ref overflow);
-
-            bool opSignsEqual = ((xl ^ yl) & MIN_VALUE) == 0;
-
-            // if signs of operands are equal and sign of result is negative,
-            // then multiplication overflowed positively
-            // the reverse is also true
-            if (opSignsEqual)
+            if (actualHighOfHi != expectedHighOfHi)
             {
-                if (sum < 0 || (overflow && xl > 0))
-                {
-                    return MaxValue;
-                }
-            }
-            else
-            {
-                if (sum > 0)
-                {
-                    return MinValue;
-                }
+                // Saturate. Sign of true product = sign(xl) XOR sign(yl).
+                return ((xl ^ yl) & MIN_VALUE) != 0 ? MinValue : MaxValue;
             }
 
-            // if the top 32 bits of hihi (unused in the result) are neither all 0s or 1s,
-            // then this means the result overflowed.
-            var topCarry = hihi >> FRACTIONAL_PLACES;
-            if (topCarry != 0 && topCarry != -1 /*&& xl != -17 && yl != -17*/)
-            {
-                return opSignsEqual ? MaxValue : MinValue;
-            }
-
-            // If signs differ, both operands' magnitudes are greater than 1,
-            // and the result is greater than the negative operand, then there was negative overflow.
-            if (!opSignsEqual)
-            {
-                long posOp, negOp;
-                if (xl > yl)
-                {
-                    posOp = xl;
-                    negOp = yl;
-                }
-                else
-                {
-                    posOp = yl;
-                    negOp = xl;
-                }
-                if (sum > negOp && negOp < -ONE && posOp > ONE)
-                {
-                    return MinValue;
-                }
-            }
-
-            return new Fix64(sum);
+            return new Fix64(result);
         }
 
         /// <summary>
