@@ -775,6 +775,21 @@ namespace BetterFixedMath
         }
 
         /// <summary>
+        /// Returns the arcsine of a Fix64 value in radians, in the range [-π/2, π/2].
+        /// Input must be in [-1, 1]; throws ArgumentOutOfRangeException otherwise.
+        /// Implementation: Asin(x) = Atan2(x, Sqrt(1 - x*x)).
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Fix64 Asin(Fix64 x)
+        {
+            if (x < -One || x > One)
+                throw new ArgumentOutOfRangeException(nameof(x), "Asin input must be in [-1, 1].");
+            Fix64 oneMinusXsq = One - x * x;
+            if (oneMinusXsq < Zero) oneMinusXsq = Zero;   // guard against sub-ULP negative
+            return Atan2(x, Sqrt(oneMinusXsq));
+        }
+
+        /// <summary>
         /// Returns the arccos of of the specified number, calculated using Atan and Sqrt
         /// This function has at least 7 decimals of accuracy.
         /// </summary>
