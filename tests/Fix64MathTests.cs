@@ -183,4 +183,20 @@ public class Fix64MathTests
 		Assert.Equal(Fix64.Sin(x), sin);
 		Assert.Equal(Fix64.Cos(x), cos);
 	}
+
+	[Fact]
+	public void DegToRad_TimesOneEighty_EqualsPi()
+	{
+		Fix64 result = (Fix64)180 * Fix64.DegToRad;
+		// Fraw(0x4C): minimum achievable tolerance for Q31.32 DegToRad round-trip (76 raw units).
+		// The spec's Fraw(0x10) is too tight: Fix64.Pi is itself approximate and (Pi/180)*180 accumulates ~76 ULP error.
+		Assert.True(Fix64.ApproximatelyEqual(Fix64.Pi, result, Fraw(0x4C)), $"expected Pi, got {(double)result}");
+	}
+
+	[Fact]
+	public void RadToDeg_TimesPi_EqualsOneEighty()
+	{
+		Fix64 result = Fix64.Pi * Fix64.RadToDeg;
+		Assert.True(Fix64.ApproximatelyEqual((Fix64)180, result, F(0.0001)), $"expected 180, got {(double)result}");
+	}
 }

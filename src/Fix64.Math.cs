@@ -69,4 +69,7 @@ public readonly partial struct Fix64
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static (Fix64 Sin, Fix64 Cos) SinCos(Fix64 x) => (Sin(x), Cos(x));
+
+	public static readonly Fix64 DegToRad = Pi / (Fix64)180;
+	public static readonly Fix64 RadToDeg = (Fix64)180 / Pi;
 }
