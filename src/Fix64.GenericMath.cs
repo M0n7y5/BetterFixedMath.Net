@@ -107,11 +107,15 @@ public readonly partial struct Fix64
 		return false;
 	}
 
-	// Parse/TryParse stubs — replaced in Task 16 (Formatting). Throw to surface unimplemented use during the gap.
+	// Parse/TryParse stubs — replaced by real implementations in Fix64.Formatting.cs during Task 16.
+	// Parse throws so stray use surfaces loudly; TryParse returns false so conformance dispatch
+	// is well-defined in the Task 12–15 gap window (callers get `default, false` which matches
+	// the real "malformed input" contract).
+	private const string ParseStubMessage = "Fix64.Parse is implemented in Task 16 (Fix64.Formatting.cs)";
 	public static Fix64 Parse(string s, NumberStyles style, IFormatProvider? provider)
-		=> throw new NotImplementedException("Implemented in Task 16");
+		=> throw new NotImplementedException(ParseStubMessage);
 	public static Fix64 Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
-		=> throw new NotImplementedException("Implemented in Task 16");
+		=> throw new NotImplementedException(ParseStubMessage);
 	public static bool TryParse(string? s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
 		{ result = default; return false; }
 	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider, out Fix64 result)
