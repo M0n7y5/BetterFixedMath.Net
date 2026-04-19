@@ -64,4 +64,30 @@ public class Fix64MathTests
 	{
 		Assert.Equal(F(expected), Fix64.Saturate(F(value)));
 	}
+
+	[Theory]
+	[InlineData(0.0, 10.0, 0.0, 0.0)]
+	[InlineData(0.0, 10.0, 1.0, 10.0)]
+	[InlineData(0.0, 10.0, 0.5, 5.0)]
+	[InlineData(0.0, 10.0, -0.5, -5.0)]
+	[InlineData(0.0, 10.0, 1.5, 15.0)]
+	public void Lerp_UnclampedLinear(double a, double b, double t, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.Lerp(F(a), F(b), F(t)));
+	}
+
+	[Theory]
+	[InlineData(0.0, 10.0, 0.0, 0.0)]
+	[InlineData(0.0, 10.0, 10.0, 1.0)]
+	[InlineData(0.0, 10.0, 5.0, 0.5)]
+	public void InverseLerp_Linear(double a, double b, double value, double expected)
+	{
+		Assert.Equal(F(expected), Fix64.InverseLerp(F(a), F(b), F(value)));
+	}
+
+	[Fact]
+	public void InverseLerp_ThrowsOnDegenerateRange()
+	{
+		Assert.Throws<System.DivideByZeroException>(() => Fix64.InverseLerp(F(3), F(3), F(3)));
+	}
 }

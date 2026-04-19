@@ -23,4 +23,10 @@ public readonly partial struct Fix64
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	public static Fix64 Saturate(Fix64 value) => Clamp(value, Zero, One);
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 Lerp(Fix64 a, Fix64 b, Fix64 t) => a + (b - a) * t;
+
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static Fix64 InverseLerp(Fix64 a, Fix64 b, Fix64 value) => (value - a) / (b - a);
 }
