@@ -151,7 +151,7 @@ public readonly partial struct Fix64
 		{
 			throw;
 		}
-		catch
+		catch (NotSupportedException)
 		{
 			result = default!;
 			return false;
@@ -163,6 +163,8 @@ public readonly partial struct Fix64
 		=> TryConvertFromImpl(value, out result, isChecked: false);
 	internal static bool TryConvertFromDoubleForTest(double value, out Fix64 result)
 		=> TryConvertFromImpl(value, out result, isChecked: false);
+	internal static bool TryConvertFromDoubleCheckedForTest(double value, out Fix64 result)
+		=> TryConvertFromImpl(value, out result, isChecked: true);
 	internal static bool TryConvertToIntForTest(Fix64 value, out int result)
 		=> TryConvertToImpl(value, out result, isChecked: false);
 	internal static bool TryConvertToDoubleForTest(Fix64 value, out double result)

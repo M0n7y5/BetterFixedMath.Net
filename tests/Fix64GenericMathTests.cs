@@ -168,4 +168,22 @@ public class Fix64GenericMathTests
 		Assert.True(Fix64.TryConvertToDoubleForTest((Fix64)3.14m, out var result));
 		Assert.True(Math.Abs(result - 3.14) < 1e-6);
 	}
+
+	[Fact]
+	public void TryConvertFrom_DoubleOverflow_Saturating_ClampsToBounds()
+	{
+		Assert.True(Fix64.TryConvertFromDoubleForTest(1e20, out var hi));
+		Assert.Equal(Fix64.MaxValue, hi);
+		Assert.True(Fix64.TryConvertFromDoubleForTest(-1e20, out var lo));
+		Assert.Equal(Fix64.MinValue, lo);
+	}
+
+	[Fact]
+	public void TryConvertFrom_DoubleOverflow_Checked_Throws()
+	{
+		Assert.Throws<OverflowException>(
+			() => Fix64.TryConvertFromDoubleCheckedForTest(1e20, out _));
+		Assert.Throws<OverflowException>(
+			() => Fix64.TryConvertFromDoubleCheckedForTest(-1e20, out _));
+	}
 }
