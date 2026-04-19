@@ -86,7 +86,9 @@ public readonly partial struct Fix64Transform3D
 
     /// <summary>
     /// Rigid inverse: assumes uniform (or unit) scale. Cheaper than AffineInverse().
-    /// For non-uniform scale, use AffineInverse() instead.
+    /// For non-uniform scale, <see cref="TransformPoint"/> cannot be round-tripped by
+    /// composing this inverse as a new transform — use <see cref="InverseTransformPoint"/>
+    /// (or <see cref="InverseTransformDirection"/>) directly instead.
     /// </summary>
     public Fix64Transform3D Inverse()
     {
@@ -96,7 +98,13 @@ public readonly partial struct Fix64Transform3D
         return new(invOrigin, invR, invScale);
     }
 
-    /// <summary>Inverse that correctly handles non-uniform scale.</summary>
+    /// <summary>
+    /// Inverse that applies inverse scale in the parent frame (order: un-translate, un-rotate, un-scale).
+    /// Round-trips <see cref="TransformPoint"/> only for uniform scale because a TRS transform applies
+    /// scale in the local frame (scale-then-rotate). For non-uniform scale, use
+    /// <see cref="InverseTransformPoint"/> directly — it composes the correct scale-at-the-end inversion
+    /// that cannot be expressed as a new TRS transform.
+    /// </summary>
     public Fix64Transform3D AffineInverse()
     {
         Fix64Vec3 invScale = new(Fix64.One / Scale.X, Fix64.One / Scale.Y, Fix64.One / Scale.Z);
