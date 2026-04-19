@@ -142,4 +142,45 @@ public class Fix64WideTests
         Fix64Wide w = (Fix64)42;
         Assert.StartsWith("42.", w.ToString());
     }
+
+    [Fact]
+    public void Subtraction_FarBeyondFix64Range_DoesNotOverflow()
+    {
+        // a - b where both are beyond Fix64 range; result stays in Int128.
+        Fix64Wide a = Fix64Wide.FromRaw(Int128.One << 100);
+        Fix64Wide b = Fix64Wide.FromRaw(Int128.One << 99);
+        Fix64Wide diff = a - b;
+        Assert.Equal(Int128.One << 99, diff.RawValue);
+    }
+
+    [Fact]
+    public void CompareTo_OrdersCorrectly()
+    {
+        Fix64Wide a = (Fix64)1.0m;
+        Fix64Wide b = (Fix64)2.0m;
+        Assert.True(a.CompareTo(b) < 0);
+        Assert.True(b.CompareTo(a) > 0);
+        Assert.Equal(0, a.CompareTo(a));
+    }
+
+    [Fact]
+    public void ToString_NegativeInteger_HasMinusSign()
+    {
+        Fix64Wide w = (Fix64)(-3);
+        Assert.StartsWith("-3.", w.ToString());
+    }
+
+    [Fact]
+    public void ToString_NegativeFractional_FormatsWithSignAndFraction()
+    {
+        Fix64Wide w = (Fix64)(-1.5m);
+        Assert.Equal("-1.5000000000", w.ToString());
+    }
+
+    [Fact]
+    public void ToString_Zero_FormatsAsZeroDecimal()
+    {
+        Fix64Wide w = Fix64Wide.Zero;
+        Assert.Equal("0.0000000000", w.ToString());
+    }
 }
