@@ -10,4 +10,7 @@
     <AssemblyName>BetterFixedMath</AssemblyName>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterFixedMath.Tests" />
+  </ItemGroup>
 </Project>
