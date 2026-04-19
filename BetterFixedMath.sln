@@ -15,7 +15,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BetterFixedMath.Tests", "tests\BetterFixedMath.Tests.csproj", "{5BDA68A7-56A1-4C9D-87D7-8638053023BF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Benchmarks", "tools\Benchmarks\Benchmarks.csproj", "{B58D3009-5213-4F4B-B082-0D478E539CDE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BetterFixedMath.Benchmarks", "tools\Benchmarks\BetterFixedMath.Benchmarks.csproj", "{B58D3009-5213-4F4B-B082-0D478E539CDE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

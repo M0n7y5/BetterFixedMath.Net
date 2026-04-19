@@ -278,3 +278,6 @@ __pycache__/
 # !tools/packages.config
 # Godot editor metadata files (this is a non-Godot library)
 *.uid
+
+# BenchmarkDotNet transient artifacts (only baselines/ is committed)
+tools/Benchmarks/BenchmarkDotNet.Artifacts/
